@@ -69,6 +69,8 @@ class CopilotService : AccessibilityService() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         DebugLog.add("Serviço conectado.")
         Destino.iniciar(this)
+        // aquece o leitor de texto logo ao ligar o serviço: a 1ª leitura da tela não espera o modelo carregar
+        try { recognizer.process(InputImage.fromBitmap(Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888), 0)) } catch (_: Exception) {}
         ensureOcrLoop()
     }
 

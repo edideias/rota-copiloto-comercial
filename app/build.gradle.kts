@@ -11,9 +11,13 @@ android {
         applicationId = "br.rota.copiloto.pro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 123
-        versionName = "3.41.27"
+        versionCode = 124
+        versionName = "3.41.28"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // só os processadores de celular (32 e 64 bits): tira as bibliotecas de emulador do APK
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Chave de assinatura fora do repositório. No CI ela vem dos segredos do GitHub

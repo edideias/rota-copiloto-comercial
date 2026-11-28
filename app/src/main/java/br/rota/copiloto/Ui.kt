@@ -320,7 +320,7 @@ object OverlayCard {
         val longa = Longa.motivo(a, info.distCentro, p)
         val v0 = montarComParada(ctx, a, p)
         val v1 = if (longa != null) avisoLonga(ctx, v0, longa, p) else v0
-        val v2 = if (a.offer.platform == "inDriver") contadorInDrive(ctx, v1, a, p) else v1
+        val v2 = if (a.offer.platform == "inDriver" && p.contadorOn) contadorInDrive(ctx, v1, a, p) else v1
         return if (motel != null) avisoMotel(ctx, v2, motel, p) else v2
     }
 
@@ -328,7 +328,7 @@ object OverlayCard {
     private fun contadorInDrive(ctx: Context, conteudo: View, a: Analysis, p: Prefs): View {
         val ui = Ui(ctx)
         val size = p.cardFont.toFloat()
-        val roxo = Color.parseColor("#C15CFF")
+        val roxo = p.contadorCor
         val cinza = Color.rgb(196, 181, 253)
         val ponto = Destino.analisar(a.offer.pickupText, p).bairro?.let { Destino.localDoBairro(it) }
         val fundo = GradientDrawable().apply {
@@ -345,6 +345,15 @@ object OverlayCard {
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             setPadding(ui.dp(8), 0, 0, ui.dp(6))
         })
+        if (p.contadorValorOn) {
+            // valor oferecido pela corrida, ao lado do km que falta
+            val ganho = ui.vbox().apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(ui.dp(14), 0, 0, ui.dp(6)) }
+            ganho.addView(ui.tv("GANHO", size * 0.5f, cinza, 0, true).apply { letterSpacing = 0.15f })
+            ganho.addView(ui.tv(String.format(java.util.Locale("pt", "BR"), "R$ %.2f", a.offer.value), size * 1.1f, Color.WHITE, 0, true).apply {
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            })
+            linha.addView(ganho)
+        }
         caixa.addView(linha)
         val legenda = ui.tv(if (ponto == null) "bairro do embarque não identificado" else "buscando sua posição…", size * 0.55f, cinza, 0, true)
         caixa.addView(legenda)

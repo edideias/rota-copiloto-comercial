@@ -316,6 +316,17 @@ class Prefs(ctx: Context, override_: android.content.SharedPreferences? = null) 
         get() = sp.getInt("pixSegundos", 0).coerceIn(0, 60)
         set(v) { sp.edit().putInt("pixSegundos", v.coerceIn(0, 60)).apply() }
 
+    // contador de km até o embarque e valor da corrida (só no inDRIVE)
+    var contadorOn: Boolean
+        get() = sp.getBoolean("contadorOn", true)
+        set(v) { sp.edit().putBoolean("contadorOn", v).apply() }
+    var contadorValorOn: Boolean
+        get() = sp.getBoolean("contadorValorOn", true)
+        set(v) { sp.edit().putBoolean("contadorValorOn", v).apply() }
+    var contadorCor: Int
+        get() = sp.getInt("contadorCor", android.graphics.Color.parseColor("#C15CFF"))
+        set(v) { sp.edit().putInt("contadorCor", v).apply() }
+
     /** horários de pico: o aviso de corrida longa só aparece dentro deles */
     var picoA: String
         get() = sp.getString("picoA", "06:00-09:00") ?: "06:00-09:00"
