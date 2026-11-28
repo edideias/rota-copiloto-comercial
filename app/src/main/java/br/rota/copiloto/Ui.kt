@@ -320,7 +320,46 @@ object OverlayCard {
         val longa = Longa.motivo(a, info.distCentro, p)
         val v0 = montarComParada(ctx, a, p)
         val v1 = if (longa != null) avisoLonga(ctx, v0, longa, p) else v0
-        return if (motel != null) avisoMotel(ctx, v1, motel, p) else v1
+        val v2 = if (a.offer.platform == "inDriver") contadorInDrive(ctx, v1, a, p) else v1
+        return if (motel != null) avisoMotel(ctx, v2, motel, p) else v2
+    }
+
+    /** Km em linha reta da sua posição até o centro do bairro de embarque. Null se não der para saber. */
+    private fun kmAteEmbarque(ctx: Context, a: Analysis, p: Prefs): kotlin.Pair<Double, Float>? {
+        val bairro = Destino.analisar(a.offer.pickupText, p).bairro ?: return null
+        val ponto = Destino.localDoBairro(bairro) ?: return null
+        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+        val loc = try {
+            lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER)
+                ?: lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER)
+        } catch (_: SecurityException) { null } ?: return null
+        return kotlin.Pair(Destino.kmEntre(loc.latitude, loc.longitude, ponto.lat, ponto.lon), loc.accuracy)
+    }
+
+    /** inDRIVE: contador digital da distância até o embarque, em cima do semáforo. */
+    private fun contadorInDrive(ctx: Context, conteudo: View, a: Analysis, p: Prefs): View {
+        val ui = Ui(ctx)
+        val size = p.cardFont.toFloat()
+        val achado = kmAteEmbarque(ctx, a, p)
+        val fundo = GradientDrawable().apply {
+            setColor(Color.rgb(11, 18, 32))
+            cornerRadius = ui.dpf(16f)
+            setStroke(ui.dp(2), Color.rgb(57, 255, 136))
+        }
+        val caixa = ui.vbox().apply { background = fundo; gravity = Gravity.CENTER_HORIZONTAL; setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(10)) }
+        caixa.addView(ui.tv("ATÉ O EMBARQUE", size * 0.62f, Color.rgb(148, 163, 184), 0, true).apply { letterSpacing = 0.15f })
+        val valor = if (achado == null) "-- km" else String.format(java.util.Locale("pt", "BR"), "%.1f km", achado.first)
+        caixa.addView(ui.tv(valor, size * 1.9f, if (achado == null) Color.rgb(100, 116, 139) else Color.rgb(57, 255, 136), 0, true).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setShadowLayer(ui.dpf(8f), 0f, 0f, Color.argb(170, 57, 255, 136))
+        })
+        val legenda = if (achado == null) "sem localização ou bairro do embarque"
+            else "precisão ±${achado.second.toInt()} m · centro do bairro"
+        caixa.addView(ui.tv(legenda, size * 0.55f, Color.rgb(148, 163, 184), 0, true))
+        val col = ui.vbox().apply { gravity = Gravity.CENTER_HORIZONTAL }
+        col.addView(caixa, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.gravity = Gravity.CENTER_HORIZONTAL })
+        col.addView(conteudo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = ui.dp(6); it.gravity = Gravity.CENTER_HORIZONTAL })
+        return col
     }
 
     /** Corrida longa ou bairro longe do centro: faixa laranja piscando com o motivo (sem nome interno na tela). */

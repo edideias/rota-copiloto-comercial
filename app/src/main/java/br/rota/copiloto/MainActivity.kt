@@ -507,6 +507,7 @@ class MainActivity : Activity() {
         b.addView(ui.button("Abrir configurações do app (liberar restritas)") { openAppDetails() })
         b.addView(ui.button("Abrir Acessibilidade", false) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
         b.addView(ui.button("Liberar aviso de Pix (acesso a notificações)", false) { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) })
+        b.addView(ui.button("Liberar localização precisa (contador de km do inDRIVE)", false) { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 12) })
         val tempoPix = campo("Fechar sozinho após (segundos; 0 = só ao tocar)").apply {
             setText(Prefs(this@MainActivity).pixSegundos.toString())
             inputType = android.text.InputType.TYPE_CLASS_NUMBER

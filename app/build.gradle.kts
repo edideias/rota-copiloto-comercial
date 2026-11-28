@@ -11,8 +11,8 @@ android {
         applicationId = "br.rota.copiloto.pro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 121
-        versionName = "3.41.25"
+        versionCode = 122
+        versionName = "3.41.26"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
