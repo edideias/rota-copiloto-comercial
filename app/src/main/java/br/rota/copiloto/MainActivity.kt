@@ -522,6 +522,9 @@ class MainActivity : Activity() {
         b.addView(switchRow("Mostrar contador de km até o embarque", Prefs(this@MainActivity).contadorOn) { Prefs(this).contadorOn = it }, ui.lp(top = 8))
         b.addView(switchRow("Mostrar valor da corrida ao lado do contador", Prefs(this@MainActivity).contadorValorOn) { Prefs(this).contadorValorOn = it }, ui.lp(top = 8))
         b.addView(corRow("Cor do número do contador", Prefs(this@MainActivity).contadorCor) { Prefs(this).contadorCor = it }, ui.lp(top = 10))
+        b.addView(stepperRow("Tamanho do contador", "${Prefs(this@MainActivity).contadorTam}%",
+            { Prefs(this).contadorTam = Prefs(this).contadorTam - 10; render() },
+            { Prefs(this).contadorTam = Prefs(this).contadorTam + 10; render() }), ui.lp(top = 12))
         b.addView(ui.tv("Valor e km aparecem só no semáforo do inDRIVE. Se o contador estiver desligado, o app não pede a localização para ele.", 12f, C.MUTED, 0), ui.lp(top = 4))
         c.addView(b, ui.lp(top = 14))
         return screen("Ajuda", c)

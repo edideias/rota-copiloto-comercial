@@ -326,6 +326,9 @@ class Prefs(ctx: Context, override_: android.content.SharedPreferences? = null) 
     var contadorCor: Int
         get() = sp.getInt("contadorCor", android.graphics.Color.parseColor("#C15CFF"))
         set(v) { sp.edit().putInt("contadorCor", v).apply() }
+    var contadorTam: Int
+        get() = sp.getInt("contadorTam", 100).coerceIn(60, 200)
+        set(v) { sp.edit().putInt("contadorTam", v.coerceIn(60, 200)).apply() }
 
     /** horários de pico: o aviso de corrida longa só aparece dentro deles */
     var picoA: String
