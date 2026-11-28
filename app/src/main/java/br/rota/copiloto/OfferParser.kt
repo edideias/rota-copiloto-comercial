@@ -67,6 +67,9 @@ object OfferParser {
     private fun limpaEnderecoInDriver(e: String) =
         e.replace(Regex("""\s*\(\s*"""), ", ").replace(Regex("""\s*\)\s*"""), " ")
             .replace(Regex("""\s*-\s*MS\b"""), "").replace(Regex("""\s+"""), " ").trim(' ', ',')
+    // sem o "A"/"B" separado por "|": pega o endereço até o parêntese do bairro (e para antes de B / Aceitar / preço)
+    private val enderecoA2 = Regex("""(?<![\p{L}\d])A\s+((?:(?!\sB\s)[^()]){3,80}\([^()]{0,60}\))""")
+    private val enderecoB2 = Regex("""(?<![\p{L}\d])B\s+([^()]{3,80}\([^()]{0,80}\))""")
     private fun readEnderecoInDriver(text: String, rx: Regex): String =
         rx.find(text)?.groupValues?.get(1)?.let { limpaEnderecoInDriver(it) } ?: ""
 
@@ -95,8 +98,8 @@ object OfferParser {
         val s = readStops(text)
         if (platform == "inDriver") {
             val (e0, d0) = enderecosInDriver(text)
-            val d = readEnderecoInDriver(text, enderecoB).ifEmpty { d0 }
-            val e = readEnderecoInDriver(text, enderecoA).ifEmpty { e0 }
+            val d = readEnderecoInDriver(text, enderecoB).ifEmpty { readEnderecoInDriver(text, enderecoB2) }.ifEmpty { d0 }
+            val e = readEnderecoInDriver(text, enderecoA).ifEmpty { readEnderecoInDriver(text, enderecoA2) }.ifEmpty { e0 }
             return o.copy(stops = o.stops, destText = d.ifEmpty { readDest(text) }, pickupText = e.ifEmpty { readPickup(text) })
         }
         return o.copy(stops = if (s > 0) s else o.stops, destText = readDest(text), pickupText = readPickup(text))

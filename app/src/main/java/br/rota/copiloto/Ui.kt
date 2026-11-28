@@ -324,38 +324,63 @@ object OverlayCard {
         return if (motel != null) avisoMotel(ctx, v2, motel, p) else v2
     }
 
-    /** Km em linha reta da sua posição até o centro do bairro de embarque. Null se não der para saber. */
-    private fun kmAteEmbarque(ctx: Context, a: Analysis, p: Prefs): kotlin.Pair<Double, Float>? {
-        val bairro = Destino.analisar(a.offer.pickupText, p).bairro ?: return null
-        val ponto = Destino.localDoBairro(bairro) ?: return null
-        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
-        val loc = try {
-            lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER)
-                ?: lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER)
-        } catch (_: SecurityException) { null } ?: return null
-        return kotlin.Pair(Destino.kmEntre(loc.latitude, loc.longitude, ponto.lat, ponto.lon), loc.accuracy)
-    }
-
-    /** inDRIVE: contador digital da distância até o embarque, em cima do semáforo. */
+    /** inDRIVE: contador de LCD roxo com a distância até o embarque, em cima do semáforo. Busca a sua posição agora. */
     private fun contadorInDrive(ctx: Context, conteudo: View, a: Analysis, p: Prefs): View {
         val ui = Ui(ctx)
         val size = p.cardFont.toFloat()
-        val achado = kmAteEmbarque(ctx, a, p)
+        val roxo = Color.parseColor("#C15CFF")
+        val cinza = Color.rgb(196, 181, 253)
+        val ponto = Destino.analisar(a.offer.pickupText, p).bairro?.let { Destino.localDoBairro(it) }
         val fundo = GradientDrawable().apply {
-            setColor(Color.rgb(11, 18, 32))
-            cornerRadius = ui.dpf(16f)
-            setStroke(ui.dp(2), Color.rgb(57, 255, 136))
+            setColor(Color.parseColor("#0D0716"))
+            cornerRadius = ui.dpf(18f)
+            setStroke(ui.dp(2), Color.parseColor("#A855F7"))
         }
         val caixa = ui.vbox().apply { background = fundo; gravity = Gravity.CENTER_HORIZONTAL; setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(10)) }
-        caixa.addView(ui.tv("ATÉ O EMBARQUE", size * 0.62f, Color.rgb(148, 163, 184), 0, true).apply { letterSpacing = 0.15f })
-        val valor = if (achado == null) "-- km" else String.format(java.util.Locale("pt", "BR"), "%.1f km", achado.first)
-        caixa.addView(ui.tv(valor, size * 1.9f, if (achado == null) Color.rgb(100, 116, 139) else Color.rgb(57, 255, 136), 0, true).apply {
+        caixa.addView(ui.tv("ATÉ O EMBARQUE", size * 0.62f, cinza, 0, true).apply { letterSpacing = 0.15f })
+        val lcd = LcdView(ctx, ui.dpf(1f)).apply { corAcesa = roxo; texto = "--,-" }
+        val linha = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(4), 0, ui.dp(4)) }
+        linha.addView(lcd, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        linha.addView(ui.tv("km", size * 1.1f, roxo, 0, false).apply {
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setShadowLayer(ui.dpf(8f), 0f, 0f, Color.argb(170, 57, 255, 136))
+            setPadding(ui.dp(8), 0, 0, ui.dp(6))
         })
-        val legenda = if (achado == null) "sem localização ou bairro do embarque"
-            else "precisão ±${achado.second.toInt()} m · centro do bairro"
-        caixa.addView(ui.tv(legenda, size * 0.55f, Color.rgb(148, 163, 184), 0, true))
+        caixa.addView(linha)
+        val legenda = ui.tv(if (ponto == null) "bairro do embarque não identificado" else "buscando sua posição…", size * 0.55f, cinza, 0, true)
+        caixa.addView(legenda)
+        if (ponto != null) {
+            val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+            fun mostra(loc: android.location.Location) {
+                val km = Destino.kmEntre(loc.latitude, loc.longitude, ponto.lat, ponto.lon)
+                lcd.texto = String.format(java.util.Locale("pt", "BR"), "%.1f", km)
+                legenda.text = "precisão ±${loc.accuracy.toInt()} m · centro do bairro"
+            }
+            // primeiro a posição já conhecida (aparece na hora), depois uma posição nova do GPS
+            val conhecida = try {
+                lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER)
+                    ?: lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER)
+            } catch (_: SecurityException) { null }
+            if (conhecida != null) mostra(conhecida)
+            val ouvinte = object : android.location.LocationListener {
+                override fun onLocationChanged(loc: android.location.Location) { mostra(loc) }
+                override fun onProviderEnabled(provider: String) {}
+                override fun onProviderDisabled(provider: String) {}
+                override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+            }
+            try {
+                val prov = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
+                    .firstOrNull { lm.isProviderEnabled(it) }
+                if (prov == null) legenda.text = "ligue a localização do celular"
+                else {
+                    lm.requestSingleUpdate(prov, ouvinte, android.os.Looper.getMainLooper())
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        try { lm.removeUpdates(ouvinte) } catch (_: Exception) {}
+                    }, 15_000L)
+                }
+            } catch (_: SecurityException) {
+                legenda.text = "libere a localização precisa do app (Ajuda)"
+            }
+        }
         val col = ui.vbox().apply { gravity = Gravity.CENTER_HORIZONTAL }
         col.addView(caixa, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.gravity = Gravity.CENTER_HORIZONTAL })
         col.addView(conteudo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = ui.dp(6); it.gravity = Gravity.CENTER_HORIZONTAL })
