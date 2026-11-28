@@ -339,22 +339,24 @@ object OverlayCard {
         }
         val caixa = ui.vbox().apply { background = fundo; gravity = Gravity.CENTER_HORIZONTAL; setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(10)) }
         caixa.addView(ui.tv("ATÉ O EMBARQUE", size * 0.62f, cinza, 0, true).apply { letterSpacing = 0.15f })
-        val lcd = LcdView(ctx, ui.dpf(1.3f * f)).apply { corAcesa = roxo; texto = "--,-" }
+        val lcd = LcdView(ctx, ui.dpf(1f * f)).apply { corAcesa = roxo; texto = "--,-" }
         val linha = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(4), 0, ui.dp(4)) }
         linha.addView(lcd, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         linha.addView(ui.tv("km", size * 1.1f, roxo, 0, false).apply {
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             setPadding(ui.dp(8), 0, 0, ui.dp(6))
         })
-        caixa.addView(linha)
         if (p.contadorValorOn) {
-            // valor oferecido pela corrida: o número mais forte da caixa, para ler de relance dirigindo
-            caixa.addView(ui.tv("GANHO", size * 0.6f, cinza, 0, true).apply { letterSpacing = 0.15f }, ui.lp(top = ui.dp(6)))
-            caixa.addView(ui.tv(String.format(java.util.Locale("pt", "BR"), "R$ %.2f", a.offer.value), size * 2.4f * f, Color.WHITE, 0, true).apply {
+            // valor oferecido ao lado do km, na mesma linha: legível de relance sem a caixa ficar alta
+            val ganho = ui.vbox().apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(ui.dp(12), 0, 0, 0) }
+            ganho.addView(ui.tv("GANHO", size * 0.5f, cinza, 0, true).apply { letterSpacing = 0.15f })
+            ganho.addView(ui.tv(String.format(java.util.Locale("pt", "BR"), "R$ %.2f", a.offer.value), size * 1.6f * f, Color.WHITE, 0, true).apply {
                 typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-                setShadowLayer(ui.dpf(6f), 0f, 0f, roxo)
+                setShadowLayer(ui.dpf(4f), 0f, 0f, roxo)
             })
+            linha.addView(ganho)
         }
+        caixa.addView(linha)
         val legenda = ui.tv(if (ponto == null) "bairro do embarque não identificado" else "buscando sua posição…", size * 0.55f, cinza, 0, true)
         caixa.addView(legenda)
         if (ponto != null) {
