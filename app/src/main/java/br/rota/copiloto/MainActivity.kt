@@ -525,21 +525,21 @@ class MainActivity : Activity() {
         b.addView(stepperRow("Modelo", "${modelo.id}. ${modelo.nome}",
             { Pix.trocarModelo(this, -1); render() },
             { Pix.trocarModelo(this, 1); render() }), ui.lp(top = 12))
-        val a = Pix.ajustes(this@MainActivity)
-        b.addView(corRow("Cor do fundo", a.fundo) { a.fundo = it; render() }, ui.lp(top = 10))
-        b.addView(corRow("Cor do texto", a.texto) { a.texto = it; render() }, ui.lp(top = 10))
-        b.addView(corRow("Cor do valor", a.valor) { a.valor = it; render() }, ui.lp(top = 10))
-        b.addView(corRow("Cor da borda", a.borda) { a.borda = it; render() }, ui.lp(top = 10))
-        b.addView(stepperRow("Tamanho", "${a.tam}%", { a.tam = a.tam - 10; render() }, { a.tam = a.tam + 10; render() }), ui.lp(top = 12))
-        b.addView(stepperRow("Formato (cantos)", "${a.canto} dp", { a.canto = a.canto - 2; render() }, { a.canto = a.canto + 2; render() }), ui.lp(top = 12))
-        b.addView(stepperRow("Espessura da borda", "${a.espessura} dp", { a.espessura = a.espessura - 1; render() }, { a.espessura = a.espessura + 1; render() }), ui.lp(top = 12))
-        b.addView(switchRow("Piscar", a.piscar) { a.piscar = it; render() }, ui.lp(top = 12))
-        b.addView(stepperRow("Intervalo do piscar", "${a.velocidade} ms", { a.velocidade = a.velocidade - 100; render() }, { a.velocidade = a.velocidade + 100; render() }), ui.lp(top = 12))
-        b.addView(stepperRow("Efeito", Pix.EFEITOS[a.efeito],
-            { a.efeito = (a.efeito + Pix.EFEITOS.size - 1) % Pix.EFEITOS.size; render() },
-            { a.efeito = (a.efeito + 1) % Pix.EFEITOS.size; render() }), ui.lp(top = 12))
-        b.addView(switchRow("Logo do Pix", a.logo) { a.logo = it; render() }, ui.lp(top = 10))
-        b.addView(switchRow("Escurecer a tela atrás", a.escurecer) { a.escurecer = it; render() }, ui.lp(top = 10))
+        val pa = Pix.ajustes(this@MainActivity)
+        b.addView(corRow("Cor do fundo", pa.fundo) { pa.fundo = it; render() }, ui.lp(top = 10))
+        b.addView(corRow("Cor do texto", pa.texto) { pa.texto = it; render() }, ui.lp(top = 10))
+        b.addView(corRow("Cor do valor", pa.valor) { pa.valor = it; render() }, ui.lp(top = 10))
+        b.addView(corRow("Cor da borda", pa.borda) { pa.borda = it; render() }, ui.lp(top = 10))
+        b.addView(stepperRow("Tamanho", "${pa.tam}%", { pa.tam = pa.tam - 10; render() }, { pa.tam = pa.tam + 10; render() }), ui.lp(top = 12))
+        b.addView(stepperRow("Formato (cantos)", "${pa.canto} dp", { pa.canto = pa.canto - 2; render() }, { pa.canto = pa.canto + 2; render() }), ui.lp(top = 12))
+        b.addView(stepperRow("Espessura da borda", "${pa.espessura} dp", { pa.espessura = pa.espessura - 1; render() }, { pa.espessura = pa.espessura + 1; render() }), ui.lp(top = 12))
+        b.addView(switchRow("Piscar", pa.piscar) { pa.piscar = it; render() }, ui.lp(top = 12))
+        b.addView(stepperRow("Intervalo do piscar", "${pa.velocidade} ms", { pa.velocidade = pa.velocidade - 100; render() }, { pa.velocidade = pa.velocidade + 100; render() }), ui.lp(top = 12))
+        b.addView(stepperRow("Efeito", Pix.EFEITOS[pa.efeito],
+            { pa.efeito = (pa.efeito + Pix.EFEITOS.size - 1) % Pix.EFEITOS.size; render() },
+            { pa.efeito = (pa.efeito + 1) % Pix.EFEITOS.size; render() }), ui.lp(top = 12))
+        b.addView(switchRow("Logo do Pix", pa.logo) { pa.logo = it; render() }, ui.lp(top = 10))
+        b.addView(switchRow("Escurecer a tela atrás", pa.escurecer) { pa.escurecer = it; render() }, ui.lp(top = 10))
         b.addView(ui.button("Testar este modelo", false) { Pix.mostrar(applicationContext, Pix.Recebido("1,20", "Teste", "Pix recebido de Teste")) }, ui.lp(top = 14))
         b.addView(ui.button("Voltar às cores originais deste modelo", false) { Pix.ajustes(this@MainActivity).restaurar(); render() }, ui.lp(top = 8))
         b.addView(ui.tv("Contador e valor do inDRIVE", 15f, C.TEXT, 2, true), ui.lp(top = 18))
