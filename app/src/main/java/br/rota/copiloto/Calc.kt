@@ -315,6 +315,9 @@ class Prefs(ctx: Context, override_: android.content.SharedPreferences? = null) 
     var pixSegundos: Int
         get() = sp.getInt("pixSegundos", 0).coerceIn(0, 60)
         set(v) { sp.edit().putInt("pixSegundos", v.coerceIn(0, 60)).apply() }
+    var pixOn: Boolean
+        get() = sp.getBoolean("pixOn", true)
+        set(v) { sp.edit().putBoolean("pixOn", v).apply() }
 
     // contador de km até o embarque e valor da corrida (só no inDRIVE)
     var contadorOn: Boolean

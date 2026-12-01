@@ -47,8 +47,11 @@ object Pix {
         if (!n.contains("pix")) return null
         // só recebimento: pagamento enviado ou Pix que eu paguei não conta
         if (SAIDAS.any { n.contains(it) }) return null
+        // "Pix recebido" (ou "recebeu um Pix") de qualquer banco abre o aviso
         if (!(n.contains("recebeu") || n.contains("recebido"))) return null
-        val achado = VALOR.find(t) ?: return null
+        val achado = VALOR.find(t)
+            // sem valor identificável: mostra a notificação inteira no aviso, para não perder o recebimento
+            ?: return Recebido("", null, t.take(160))
         val depois = t.substring(achado.range.last + 1)
         val nome = NOME.find(depois)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }
             ?.takeIf { n -> PALAVRAS_QUE_NAO_SAO_NOME.none { Destino.norm(n).contains(it) } }
@@ -99,13 +102,18 @@ object Pix {
                 LinearLayout.LayoutParams((34 * dp).toInt(), (34 * dp).toInt()).apply { bottomMargin = (6 * dp).toInt() }
             )
             addView(texto(servico, "PIX RECEBIDO", 14f, poppinsSemi, teal, 0.12f))
-            // cifrão menor, valor grande em negrito
-            addView(LinearLayout(servico).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                addView(texto(servico, "R$", 30f, poppinsSemi, teal, 0f).apply { setPadding(0, (8 * dp).toInt(), (4 * dp).toInt(), 0) })
-                addView(texto(servico, r.valor, 84f, poppinsBold, teal, 0f))
-            })
+            if (r.valor.isEmpty()) {
+                // sem valor no texto: mostra a notificação do banco inteira, grande e legível
+                addView(texto(servico, r.bruto, 22f, poppinsSemi, "#111827", 0f))
+            } else {
+                // cifrão menor, valor grande em negrito
+                addView(LinearLayout(servico).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                    addView(texto(servico, "R$", 30f, poppinsSemi, teal, 0f).apply { setPadding(0, (8 * dp).toInt(), (4 * dp).toInt(), 0) })
+                    addView(texto(servico, r.valor, 84f, poppinsBold, teal, 0f))
+                })
+            }
             if (r.nome != null) {
                 addView(texto(servico, "de ${r.nome}", 20f, poppinsMedio, "#111827", 0f))
             }

@@ -8,17 +8,20 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
-/** Lê as notificações do Sicredi (aviso de Pix recebido) e chama o aviso grande. Precisa de acesso a notificações liberado. */
+/** Lê as notificações de qualquer banco e chama o aviso grande quando vier "Pix recebido". Precisa de acesso a notificações liberado. */
 class PixListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        // não lê o próprio aviso de reserva (senão repete em loop)
+        if (sbn.packageName == packageName) return
+        if (!Prefs(this).pixOn) return
         val extras = sbn.notification.extras ?: return
         val titulo = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val texto = listOfNotNull(
             extras.getCharSequence(Notification.EXTRA_TEXT),
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
         ).joinToString(" ")
-        val doSicredi = listOf(sbn.packageName, titulo, texto).any { it.lowercase().contains("sicredi") }
-        if (!doSicredi) return
+        // barato antes de tudo: quase toda notificação do aparelho não tem "pix"
+        if (!"$titulo $texto".lowercase().contains("pix")) return
         Pix.processar(this, titulo, texto)
     }
 }
