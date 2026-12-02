@@ -1,14 +1,14 @@
 {
 "versao": 4,
 "cidade": "Campo Grande - MS",
-"gerado_em": "2026-11-15T00:43:03Z",
+"gerado_em": "2026-12-02T02:19:49Z",
 "fonte": "Pavimentação: Agetran/Sisgran - Prefeitura de Campo Grande. Ruas e bairros: © colaboradores do OpenStreetMap (ODbL)",
 "resumo": {
 "ruas": 12801,
-"pavimentada": 6191,
-"terra": 2346,
+"pavimentada": 6195,
+"terra": 2345,
 "misto": 380,
-"sem_info": 3884
+"sem_info": 3881
 },
 "bairros": [
 "6511",
@@ -4368,6 +4368,7 @@
 "Garden Chácara Cachoeira",
 "Garden das Palmeiras",
 "Grand Village Residencial",
+"Meridian Residence",
 "Mondrian Residence",
 "Parque Residencial dos Flamingos",
 "Piazza do Bosque",
@@ -4468,6 +4469,7 @@
 "Via Park Residences",
 "Villa Bella Residence",
 "Village Bahamas",
+"Villas Damha",
 "Vitalitá Condominium Club"
 ],
 "mercados": [
@@ -4554,13 +4556,6 @@
 "num": null,
 "lat": -20.548058,
 "lon": -54.663574
-},
-{
-"nome": "Supermercado 2 dois irmãos",
-"rua": "rua evelina selingardi",
-"num": 669,
-"lat": -20.551455,
-"lon": -54.651293
 },
 {
 "nome": "Comper Supermercado",
@@ -4913,18 +4908,18 @@
 "lon": -54.67852
 },
 {
-"nome": "MorenAtacadista",
+"nome": "Morena Atacadista",
 "rua": "",
 "num": null,
 "lat": -20.460151,
 "lon": -54.693258
 },
 {
-"nome": "Supermercado Nunes",
+"nome": "Mais Nunes Supermarket",
 "rua": "rua 14 de julho",
 "num": null,
-"lat": -20.440064,
-"lon": -54.618163
+"lat": -20.440335,
+"lon": -54.61817
 },
 {
 "nome": "Supermercado Portoalegrense",
@@ -4983,11 +4978,11 @@
 "lon": -54.579855
 },
 {
-"nome": "Supermercado Nunes",
+"nome": "Mais Nunes Supermarket",
 "rua": "avenida tres barras",
 "num": null,
-"lat": -20.483569,
-"lon": -54.5835
+"lat": -20.483536,
+"lon": -54.583526
 },
 {
 "nome": "Fort Atacadista",
@@ -5018,7 +5013,7 @@
 "lon": -54.536327
 },
 {
-"nome": "Supermercado Nunes",
+"nome": "Mais Nunes Supermarket",
 "rua": "avenida dom antonio barbosa",
 "num": 3440,
 "lat": -20.426661,
@@ -5065,6 +5060,69 @@
 "num": null,
 "lat": -20.430191,
 "lon": -54.590207
+},
+{
+"nome": "Morena Atacadista",
+"rua": "",
+"num": null,
+"lat": -20.44156,
+"lon": -54.688746
+},
+{
+"nome": "Mais Nunes Supermarket",
+"rua": "",
+"num": null,
+"lat": -20.447328,
+"lon": -54.678457
+},
+{
+"nome": "Morena Atacadista",
+"rua": "",
+"num": null,
+"lat": -20.517099,
+"lon": -54.685603
+},
+{
+"nome": "Mais Nunes Supermarket",
+"rua": "",
+"num": null,
+"lat": -20.497842,
+"lon": -54.650248
+},
+{
+"nome": "Mais Nunes Supermarket",
+"rua": "",
+"num": null,
+"lat": -20.505636,
+"lon": -54.660143
+},
+{
+"nome": "Morena Atacadista",
+"rua": "",
+"num": null,
+"lat": -20.551377,
+"lon": -54.650995
+},
+{
+"nome": "Morena Atacadista",
+"rua": "",
+"num": null,
+"lat": -20.549743,
+"lon": -54.579627
+},
+{
+"nome": "Morena Atacadista",
+"rua": "",
+"num": null,
+"lat": -20.409597,
+"lon": -54.636686
+},
+{
+"nome": "Legal Supermercados",
+"rua": "",
+"num": null,
+"lat": -20.482601,
+"lon": -54.652184
 }
 ],
 "moteis": [
@@ -5098,7 +5156,7 @@
 0.0
 ],
 "São Francisco": [
-3.0,
+3.1,
 0.0
 ],
 "Novo Horizonte": [
@@ -5319,10 +5377,6 @@
 ],
 "Autonomista III": [
 2.3,
-0.0
-],
-"Cidade Jardim": [
-12.9,
 0.0
 ],
 "Portobello": [
@@ -5764,6 +5818,10 @@
 "Beirute": [
 6.9,
 5.4
+],
+"Cidade Jardim": [
+12.9,
+0.0
 ],
 "Leon Denizart Conte": [
 4.6,
@@ -6830,8 +6888,8 @@
 1.1
 ],
 "Ouro Verde I": [
-12.1,
-6.1
+13.2,
+5.0
 ],
 "Jardim das Princesas I": [
 2.9,
@@ -7298,7 +7356,7 @@
 4.1
 ],
 "Pantanal": [
-1.6,
+2.0,
 0.0
 ],
 "José Abrão": [
@@ -12766,11 +12824,24 @@
 "nome": "Avenida Dom Antônio Barbosa",
 "chave": "avenida dom antonio barbosa",
 "pavimento": "pavimentada",
-"km_pavimentado": 2.46,
+"km_pavimentado": 2.41,
 "km_terra": 0.0,
 "km_sem_info": 0.0,
 "bairros": [
 "Setvillage I"
+],
+"fonte": "osm",
+"condominio": null
+},
+{
+"nome": "Avenida Dom Antônio Barbosa",
+"chave": "avenida dom antonio barbosa",
+"pavimento": "pavimentada",
+"km_pavimentado": 0.14,
+"km_terra": 0.0,
+"km_sem_info": 0.0,
+"bairros": [
+"São Francisco"
 ],
 "fonte": "osm",
 "condominio": null
@@ -13116,9 +13187,9 @@
 {
 "nome": "Avenida Doutor Nasri Siufi",
 "chave": "avenida doutor nasri siufi",
-"pavimento": "terra",
-"km_pavimentado": 0.0,
-"km_terra": 1.14,
+"pavimento": "pavimentada",
+"km_pavimentado": 1.14,
+"km_terra": 0.0,
 "km_sem_info": 0.0,
 "bairros": [
 "Ouro Verde I"
@@ -21758,9 +21829,9 @@
 "nome": "Avenida Tamandaré",
 "chave": "avenida tamandare",
 "pavimento": "pavimentada",
-"km_pavimentado": 0.29,
+"km_pavimentado": 0.25,
 "km_terra": 0.0,
-"km_sem_info": 0.13,
+"km_sem_info": 0.18,
 "bairros": [
 "São Francisco"
 ],
@@ -40782,6 +40853,19 @@
 "Loteamento Bela Laguna"
 ],
 "fonte": "agetran",
+"condominio": null
+},
+{
+"nome": "Rua Antúrio",
+"chave": "rua anturio",
+"pavimento": "sem_info",
+"km_pavimentado": 0.0,
+"km_terra": 0.0,
+"km_sem_info": 0.17,
+"bairros": [
+"Altos da Afonso Pena"
+],
+"fonte": "osm",
 "condominio": null
 },
 {
@@ -69444,10 +69528,10 @@
 {
 "nome": "Rua do Piquiá",
 "chave": "rua do piquia",
-"pavimento": "sem_info",
-"km_pavimentado": 0.0,
+"pavimento": "pavimentada",
+"km_pavimentado": 0.14,
 "km_terra": 0.0,
-"km_sem_info": 0.14,
+"km_sem_info": 0.0,
 "bairros": [
 "Pantanal"
 ],
@@ -70027,19 +70111,6 @@
 "condominio": null
 },
 {
-"nome": "Rua do Tuiuiu",
-"chave": "rua do tuiuiu",
-"pavimento": "sem_info",
-"km_pavimentado": 0.0,
-"km_terra": 0.0,
-"km_sem_info": 0.21,
-"bairros": [
-"Pantanal"
-],
-"fonte": "osm",
-"condominio": null
-},
-{
 "nome": "Rua do Umbú",
 "chave": "rua do umbu",
 "pavimento": "terra",
@@ -70107,10 +70178,10 @@
 {
 "nome": "Rua do Yanomani",
 "chave": "rua do yanomani",
-"pavimento": "sem_info",
-"km_pavimentado": 0.0,
+"pavimento": "pavimentada",
+"km_pavimentado": 0.21,
 "km_terra": 0.0,
-"km_sem_info": 0.14,
+"km_sem_info": 0.0,
 "bairros": [
 "Pantanal"
 ],
@@ -75217,7 +75288,7 @@
 "nome": "Rua Doutor Euler de Azevedo",
 "chave": "rua doutor euler de azevedo",
 "pavimento": "pavimentada",
-"km_pavimentado": 0.09,
+"km_pavimentado": 0.02,
 "km_terra": 0.0,
 "km_sem_info": 0.47,
 "bairros": [
@@ -157662,7 +157733,7 @@
 "pavimento": "sem_info",
 "km_pavimentado": 0.0,
 "km_terra": 0.0,
-"km_sem_info": 1.05,
+"km_sem_info": 1.04,
 "bairros": [
 "Guanandi"
 ],
@@ -163973,7 +164044,7 @@
 "condominio": null
 },
 {
-"nome": "Tv. Axinim",
+"nome": "Travessa Axinim",
 "chave": "travessa axinim",
 "pavimento": "pavimentada",
 "km_pavimentado": 0.05,
@@ -171786,7 +171857,7 @@
 "condominio": null
 },
 {
-"nome": "Tv. Renabi",
+"nome": "Travessa Renabi",
 "chave": "travessa renabi",
 "pavimento": "pavimentada",
 "km_pavimentado": 0.04,
@@ -172865,20 +172936,7 @@
 "condominio": null
 },
 {
-"nome": "Travessa Uruama",
-"chave": "travessa uruama",
-"pavimento": "sem_info",
-"km_pavimentado": 0.0,
-"km_terra": 0.0,
-"km_sem_info": 0.18,
-"bairros": [
-"TV Morena"
-],
-"fonte": "osm",
-"condominio": null
-},
-{
-"nome": "Tv Uruana",
+"nome": "Travessa Uruana",
 "chave": "travessa uruana",
 "pavimento": "pavimentada",
 "km_pavimentado": 0.24,
@@ -173525,7 +173583,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 11",
@@ -173538,7 +173596,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 12",
@@ -173551,7 +173609,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 13",
@@ -173564,7 +173622,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 14",
@@ -173577,7 +173635,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 15",
@@ -173590,7 +173648,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 16",
@@ -173603,7 +173661,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 1",
@@ -173616,7 +173674,7 @@
 "Rancharia"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 2",
@@ -173629,7 +173687,7 @@
 "Rancharia"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 3",
@@ -173642,7 +173700,7 @@
 "Rancharia"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 4",
@@ -173655,7 +173713,7 @@
 "Rancharia"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 5",
@@ -173668,7 +173726,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 6",
@@ -173681,7 +173739,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 7",
@@ -173694,7 +173752,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 8",
@@ -173707,7 +173765,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Interna 9",
@@ -173720,7 +173778,7 @@
 "Villas Damha"
 ],
 "fonte": "osm",
-"condominio": null
+"condominio": "Villas Damha"
 },
 {
 "nome": "Via Lateral A Av. Des. Jose Nunes Da Cunha",
