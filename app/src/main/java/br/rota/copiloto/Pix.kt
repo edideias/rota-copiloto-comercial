@@ -113,7 +113,9 @@ object Pix {
         // sem valor identificável: mostra a notificação inteira no aviso, para não perder o recebimento
         val achado = VALOR.find(t) ?: return Recebido("", null, t.take(160))
         val depois = t.substring(achado.range.last + 1)
-        val nome = NOME.find(depois)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }
+        // corta antes de "do banco", "em <data>" e similares: "EDMILSON ERVILE LUCHESE do banco PICPAY em 3 de dez." -> "EDMILSON ERVILE LUCHESE"
+        val nome = NOME.find(depois)?.groupValues?.get(1)?.substringBefore(" do banco")?.substringBefore(" no banco")
+            ?.substringBefore(" em ")?.substringBefore(" via ")?.trim()?.takeIf { it.isNotEmpty() }
             ?.takeIf { n2 -> PALAVRAS_QUE_NAO_SAO_NOME.none { Destino.norm(n2).contains(it) } }
         return Recebido(achado.groupValues[1], nome, t)
     }
