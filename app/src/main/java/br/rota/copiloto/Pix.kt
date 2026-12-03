@@ -69,11 +69,19 @@ object Pix {
     private val NOME = Regex("""(?i)\bde\s+(?!R\$|\d)([^\n\r.,;!]{3,60})""")
     private val PALAVRAS_QUE_NAO_SAO_NOME = listOf("pagamento", "pix", "sicredi", "comprovante", "valor", "conta", "cooperativa", "cpf", "transfer")
     // sinais de recebimento, na forma sem acento (ex.: "voce recebeu um pix", "pix recebido", "caiu na conta")
-    private val RECEBIDO = listOf(
-        "recebido", "recebida", "recebeu", "recebimento", "chegou", "entrou", "creditad",
-        "caiu na conta", "entrou na conta", "voce tem um pix", "pix de"
+    // sinais fortes: frase de recebimento inequívoca (vale mesmo se o texto citar "comprovante" ou "pagamento")
+    private val RECEBIDO_FORTE = listOf(
+        "voce recebeu", "recebeu um pix", "pix recebido", "transferencia recebida", "caiu na conta",
+        "entrou na conta", "voce tem um pix"
     )
-    // sinais de pagamento que eu envio: se aparecer, não é recebimento (frases, não palavras soltas)
+    // sinais fracos: aceitos só se nenhuma frase de saída aparecer
+    private val RECEBIDO_FRACO = listOf("recebido", "recebida", "recebeu", "recebimento", "chegou", "entrou", "creditad", "pix de")
+    // saídas inequívocas: bloqueiam sempre
+    private val SAIDA_FORTE = listOf(
+        "voce pagou", "voce enviou", "voce transferiu", "pix enviado", "transferencia enviada",
+        "pagou o pix", "enviou um pix", "pagamento enviado", "enviado com sucesso"
+    )
+    // saídas mais genéricas (comprovantes, pagamentos): só bloqueiam quando não há frase forte de recebimento
     private val SAIDAS = listOf(
         "pagamento enviado", "voce pagou", "voce enviou", "voce transferiu", "transferencia enviada",
         "pix enviado", "enviado com sucesso", "pagou o pix", "enviou um pix", "pagamento realizado",
@@ -88,13 +96,20 @@ object Pix {
     private var ultimaHora = 0L
 
     /** Lê o texto da notificação. Devolve null se não for um Pix recebido. */
+    /** Diz por que a notificação não é um recebimento (null quando é). Recebe o texto já normalizado. */
+    fun motivoRecusa(n: String): String? {
+        if (!(n.contains("pix") || n.contains("transferencia"))) return "sem palavra de Pix"
+        if (SAIDA_FORTE.any { n.contains(it) }) return "é pagamento que você enviou"
+        if (RECEBIDO_FORTE.any { n.contains(it) }) return null
+        if (SAIDAS.any { n.contains(it) }) return "parece saída ou comprovante"
+        if (RECEBIDO_FRACO.none { n.contains(it) }) return "sem frase de recebimento"
+        return null
+    }
+
     fun ler(titulo: String, texto: String): Recebido? {
         val t = "$titulo $texto".replace(Regex("\\s+"), " ").trim()
         val n = Destino.norm(t)
-        if (!(n.contains("pix") || n.contains("transferencia"))) return null
-        // só recebimento: pagamento que eu envio não conta
-        if (SAIDAS.any { n.contains(it) }) return null
-        if (RECEBIDO.none { n.contains(it) }) return null
+        if (motivoRecusa(n) != null) return null
         // sem valor identificável: mostra a notificação inteira no aviso, para não perder o recebimento
         val achado = VALOR.find(t) ?: return Recebido("", null, t.take(160))
         val depois = t.substring(achado.range.last + 1)
@@ -104,8 +119,13 @@ object Pix {
     }
 
     /** Chamado pelo ouvinte de notificações. Evita repetir o mesmo aviso se o banco notificar duas vezes. */
-    fun processar(ctx: Context, titulo: String, texto: String) {
-        val r = ler(titulo, texto) ?: return
+    fun processar(ctx: Context, pkg: String, titulo: String, texto: String) {
+        val t = "$titulo $texto".replace(Regex("\\s+"), " ").trim()
+        val recusa = motivoRecusa(Destino.norm(t))
+        val r = ler(titulo, texto)
+        // log só com o nome do app e o motivo (nunca o texto, que traz nome e valor de quem pagou)
+        if (recusa != "sem palavra de Pix") DebugLog.add(if (r != null) "Pix: aviso de $pkg" else "Pix: ignorado de $pkg (${recusa ?: "sem valor"})")
+        if (r == null) return
         val chave = if (r.valor.isEmpty()) "bruto|" + r.bruto else r.valor + "|" + (r.nome ?: "")
         val agora = System.currentTimeMillis()
         if (chave == ultimaChave && agora - ultimaHora < 60_000L) return

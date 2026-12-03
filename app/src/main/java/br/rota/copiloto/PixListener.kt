@@ -23,7 +23,7 @@ class PixListener : NotificationListenerService() {
         // barato antes de tudo: quase toda notificação do aparelho não tem "pix"
         val baixo = "$titulo $texto".lowercase()
         if (listOf("pix", "transfer", "receb", "credit", "chegou", "entrou").none { baixo.contains(it) }) return
-        Pix.processar(this, titulo, texto)
+        Pix.processar(this, sbn.packageName, titulo, texto)
     }
 }
 
