@@ -67,26 +67,6 @@ object Pix {
     private val VALOR = Regex("""R\$\s*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2}|[0-9]+,[0-9]{2})""")
     // o nome vem depois do valor, e nunca começa com "R$" ou número
     private val NOME = Regex("""(?i)\bde\s+(?!R\$|\d)([^\n\r.,;!]{3,60})""")
-    private val PALAVRAS_QUE_NAO_SAO_NOME = listOf("pagamento", "pix", "sicredi", "comprovante", "valor", "conta", "cooperativa", "cpf", "transfer")
-    // sinais de recebimento, na forma sem acento (ex.: "voce recebeu um pix", "pix recebido", "caiu na conta")
-    // sinais fortes: frase de recebimento inequívoca (vale mesmo se o texto citar "comprovante" ou "pagamento")
-    private val RECEBIDO_FORTE = listOf(
-        "voce recebeu", "recebeu um pix", "pix recebido", "transferencia recebida", "caiu na conta",
-        "entrou na conta", "voce tem um pix"
-    )
-    // sinais fracos: aceitos só se nenhuma frase de saída aparecer
-    private val RECEBIDO_FRACO = listOf("recebido", "recebida", "recebeu", "recebimento", "chegou", "entrou", "creditad", "pix de")
-    // saídas inequívocas: bloqueiam sempre
-    private val SAIDA_FORTE = listOf(
-        "voce pagou", "voce enviou", "voce transferiu", "pix enviado", "transferencia enviada",
-        "pagou o pix", "enviou um pix", "pagamento enviado", "enviado com sucesso"
-    )
-    // saídas mais genéricas (comprovantes, pagamentos): só bloqueiam quando não há frase forte de recebimento
-    private val SAIDAS = listOf(
-        "pagamento enviado", "voce pagou", "voce enviou", "voce transferiu", "transferencia enviada",
-        "pix enviado", "enviado com sucesso", "pagou o pix", "enviou um pix", "pagamento realizado",
-        "comprovante de pagamento", "saiu da conta", "debitado"
-    )
     private val handler = Handler(Looper.getMainLooper())
     private var fundo: View? = null
     private var atual: View? = null
@@ -95,36 +75,41 @@ object Pix {
     private var ultimaChave = ""
     private var ultimaHora = 0L
 
-    /** Lê o texto da notificação. Devolve null se não for um Pix recebido. */
-    /** Diz por que a notificação não é um recebimento (null quando é). Recebe o texto já normalizado. */
-    fun motivoRecusa(n: String): String? {
-        if (!(n.contains("pix") || n.contains("transferencia"))) return "sem palavra de Pix"
-        if (SAIDA_FORTE.any { n.contains(it) }) return "é pagamento que você enviou"
-        if (RECEBIDO_FORTE.any { n.contains(it) }) return null
-        if (SAIDAS.any { n.contains(it) }) return "parece saída ou comprovante"
-        if (RECEBIDO_FRACO.none { n.contains(it) }) return "sem frase de recebimento"
+    /** Diz por que a notificação não é um recebimento (null quando é). Usa as regras salvas, e as do banco [pkg]. */
+    fun motivoRecusa(ctx: Context, pkg: String, n: String): String? {
+        val c = PixRegras.conjunto(ctx, pkg)
+        if (c.palavras.none { n.contains(it) }) return "sem palavra de Pix"
+        if (!PixRegras.bancoAtivo(ctx, pkg)) return "banco desligado nas regras"
+        if (c.saida.any { n.contains(it) }) return "é pagamento que você enviou"
+        if (c.recebido.any { n.contains(it) }) return null
+        if (c.saidas.any { n.contains(it) }) return "parece saída ou comprovante"
+        if (c.recebidoFraco.none { n.contains(it) }) return "sem frase de recebimento"
         return null
     }
 
-    fun ler(titulo: String, texto: String): Recebido? {
+    /** Lê o texto da notificação. Devolve null se não for um Pix recebido. */
+    fun ler(ctx: Context, pkg: String, titulo: String, texto: String): Recebido? {
         val t = "$titulo $texto".replace(Regex("\\s+"), " ").trim()
-        val n = Destino.norm(t)
-        if (motivoRecusa(n) != null) return null
+        if (motivoRecusa(ctx, pkg, Destino.norm(t)) != null) return null
         // sem valor identificável: mostra a notificação inteira no aviso, para não perder o recebimento
         val achado = VALOR.find(t) ?: return Recebido("", null, t.take(160))
         val depois = t.substring(achado.range.last + 1)
-        // corta antes de "do banco", "em <data>" e similares: "EDMILSON ERVILE LUCHESE do banco PICPAY em 3 de dez." -> "EDMILSON ERVILE LUCHESE"
-        val nome = NOME.find(depois)?.groupValues?.get(1)?.substringBefore(" do banco")?.substringBefore(" no banco")
-            ?.substringBefore(" em ")?.substringBefore(" via ")?.trim()?.takeIf { it.isNotEmpty() }
-            ?.takeIf { n2 -> PALAVRAS_QUE_NAO_SAO_NOME.none { Destino.norm(n2).contains(it) } }
+        // corta o nome antes de "do banco", "em <data>" etc. (lista de cortes salva): "EDMILSON ... do banco PICPAY em 3 de dez." -> "EDMILSON ..."
+        val c = PixRegras.conjunto(ctx, pkg)
+        var corte: String? = NOME.find(depois)?.groupValues?.get(1)
+        for (trecho in c.cortes) {
+            corte = corte?.let { s -> s.indexOf(trecho, ignoreCase = true).let { i -> if (i >= 0) s.substring(0, i) else s } }
+        }
+        val nome = corte?.trim()?.takeIf { s -> s.isNotEmpty() && c.naoNome.none { p -> Destino.norm(s).contains(p) } }
         return Recebido(achado.groupValues[1], nome, t)
     }
 
     /** Chamado pelo ouvinte de notificações. Evita repetir o mesmo aviso se o banco notificar duas vezes. */
     fun processar(ctx: Context, pkg: String, titulo: String, texto: String) {
         val t = "$titulo $texto".replace(Regex("\\s+"), " ").trim()
-        val recusa = motivoRecusa(Destino.norm(t))
-        val r = ler(titulo, texto)
+        val recusa = motivoRecusa(ctx, pkg, Destino.norm(t))
+        if (recusa != "sem palavra de Pix") PixRegras.verBanco(ctx, pkg)
+        val r = ler(ctx, pkg, titulo, texto)
         // log só com o nome do app e o motivo (nunca o texto, que traz nome e valor de quem pagou)
         if (recusa != "sem palavra de Pix") DebugLog.add(if (r != null) "Pix: aviso de $pkg" else "Pix: ignorado de $pkg (${recusa ?: "sem valor"})")
         if (r == null) return

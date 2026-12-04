@@ -559,7 +559,105 @@ class MainActivity : Activity() {
         b.addView(switchRow("Escurecer a tela atrás", pa.escurecer) { pa.escurecer = it; render() }, ui.lp(top = 10))
         b.addView(ui.button("Testar este modelo", false) { Pix.mostrar(applicationContext, Pix.Recebido("1,20", "Teste", "Pix recebido de Teste")) }, ui.lp(top = 14))
         b.addView(ui.button("Voltar às cores originais deste modelo", false) { Pix.ajustes(this@MainActivity).restaurar(); render() }, ui.lp(top = 8))
+
+        // ---- regras de detecção: o que abre o aviso e o que bloqueia, geral e por banco
+        b.addView(ui.tv("Regras de detecção", 15f, C.TEXT, 2, true), ui.lp(top = 22))
+        b.addView(ui.tv("Aqui você define quais frases abrem o aviso e quais bloqueiam. Cada lista é uma frase por linha; não diferencia maiúscula nem acento.", 12f, C.MUTED, 0), ui.lp(top = 4))
+        listOf(
+            Triple("Frases que abrem o aviso", "recebido", "ex.: voce recebeu um pix"),
+            Triple("Frases que bloqueiam (saídas)", "saida", "ex.: voce pagou"),
+            Triple("Saídas genéricas (comprovantes)", "saidas", "ex.: comprovante de pagamento"),
+            Triple("Sinais fracos de recebimento", "recebido_fraco", "ex.: recebido"),
+            Triple("Palavras que precisam aparecer", "palavras", "ex.: pix"),
+            Triple("Trechos que cortam o nome do pagador", "cortes", "ex.: do banco"),
+            Triple("Palavras que não são nome", "naonome", "ex.: conta")
+        ).forEach { (titulo, chave, exemplo) ->
+            b.addView(ui.button(titulo, false) {
+                editarListaPix(titulo, exemplo, PixRegras.lista(this, chave)) { PixRegras.salvarLista(this, chave, it) }
+            }, ui.lp(top = 6))
+        }
+        b.addView(ui.button("Restaurar todas as regras padrão", false) {
+            PixRegras.restaurarPadroes(this)
+            Toast.makeText(this, "Regras de Pix voltaram ao padrão", Toast.LENGTH_SHORT).show()
+            render()
+        }, ui.lp(top = 12))
+
+        // ---- bancos: os que já mandaram notificação com palavra de Pix
+        b.addView(ui.tv("Bancos", 15f, C.TEXT, 2, true), ui.lp(top = 22))
+        b.addView(ui.tv("Os apps que já mandaram notificação com palavra de Pix aparecem aqui. Desligue um para ele não abrir o aviso, ou dê frases próprias a ele.", 12f, C.MUTED, 0), ui.lp(top = 4))
+        PixRegras.bancosVistos(this).forEach { pkg ->
+            b.addView(switchRow(pkg, PixRegras.bancoAtivo(this, pkg)) { PixRegras.definirBancoAtivo(this, pkg, it) }, ui.lp(top = 8))
+            b.addView(ui.button("Frases deste banco", false) { editarBancoPix(pkg) }, ui.lp(top = 4))
+        }
+        val novoBanco = campo("Pacote do app do banco (ex.: br.com.exemplo)")
+        b.addView(novoBanco, ui.lp(top = 12))
+        b.addView(ui.button("Adicionar banco", false) {
+            val pkg = novoBanco.text.toString().trim()
+            if (pkg.isNotEmpty()) { PixRegras.verBanco(this, pkg); render() }
+        }, ui.lp(top = 6))
+
+        // ---- teste: cole uma notificação e veja o que o app faria, sem esperar um Pix de verdade
+        b.addView(ui.tv("Testar uma notificação", 15f, C.TEXT, 2, true), ui.lp(top = 22))
+        b.addView(ui.tv("Cole o título e o texto de uma notificação. O app mostra se abriria o aviso e com qual valor.", 12f, C.MUTED, 0), ui.lp(top = 4))
+        val tPacote = campo("Pacote do banco (opcional)")
+        val tTitulo = campo("Título")
+        val tTexto = campo("Texto")
+        val resultado = ui.tv("", 13f, C.TEXT, 0)
+        b.addView(tPacote, ui.lp(top = 8))
+        b.addView(tTitulo, ui.lp(top = 6))
+        b.addView(tTexto, ui.lp(top = 6))
+        b.addView(ui.button("Testar regra", false) {
+            resultado.text = PixRegras.testar(this, tPacote.text.toString().trim(), tTitulo.text.toString(), tTexto.text.toString())
+        }, ui.lp(top = 8))
+        b.addView(resultado, ui.lp(top = 6))
         return b
+    }
+
+    /** Abre um diálogo para editar uma lista de frases (uma por linha) e entrega o texto salvo a [salvar]. */
+    private fun editarListaPix(titulo: String, exemplo: String, atual: List<String>, salvar: (String) -> Unit) {
+        val campoTexto = EditText(this).apply {
+            setText(atual.joinToString("\n"))
+            minLines = 4
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            hint = exemplo
+        }
+        AlertDialog.Builder(this)
+            .setTitle(titulo)
+            .setView(campoTexto)
+            .setPositiveButton("Salvar") { _, _ -> salvar(campoTexto.text.toString()); render() }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    /** Diálogo com as frases próprias de um banco: as que abrem o aviso e as que bloqueiam. */
+    private fun editarBancoPix(pkg: String) {
+        val recebido = EditText(this).apply {
+            setText(PixRegras.bancoLista(this@MainActivity, pkg, "recebido").joinToString("\n"))
+            minLines = 3
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            hint = "ex.: voce recebeu um pix"
+        }
+        val saida = EditText(this).apply {
+            setText(PixRegras.bancoLista(this@MainActivity, pkg, "saida").joinToString("\n"))
+            minLines = 3
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            hint = "ex.: voce enviou um pix"
+        }
+        val box = ui.vbox()
+        box.addView(ui.tv("Abrem o aviso", 13f, C.TEXT, 2, true))
+        box.addView(recebido)
+        box.addView(ui.tv("Bloqueiam o aviso", 13f, C.TEXT, 2, true), ui.lp(top = 12))
+        box.addView(saida)
+        AlertDialog.Builder(this)
+            .setTitle(pkg)
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton("Salvar") { _, _ ->
+                PixRegras.salvarBancoLista(this, pkg, "recebido", recebido.text.toString())
+                PixRegras.salvarBancoLista(this, pkg, "saida", saida.text.toString())
+                render()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     // ---------------------------------------------------------------- moldura de telas

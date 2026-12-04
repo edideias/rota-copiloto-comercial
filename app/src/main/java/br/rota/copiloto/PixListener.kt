@@ -20,9 +20,7 @@ class PixListener : NotificationListenerService() {
             extras.getCharSequence(Notification.EXTRA_TEXT),
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
         ).joinToString(" ")
-        // barato antes de tudo: quase toda notificação do aparelho não tem "pix"
-        val baixo = "$titulo $texto".lowercase()
-        if (listOf("pix", "transfer", "receb", "credit", "chegou", "entrou").none { baixo.contains(it) }) return
+        // as palavras que contam como Pix e as frases de recebimento vêm das regras salvas (Ajustes > Aviso de Pix)
         Pix.processar(this, sbn.packageName, titulo, texto)
     }
 }

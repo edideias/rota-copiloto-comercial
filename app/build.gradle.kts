@@ -11,8 +11,8 @@ android {
         applicationId = "br.rota.copiloto.pro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 131
-        versionName = "3.41.35"
+        versionCode = 132
+        versionName = "3.41.36"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // só os processadores de celular (32 e 64 bits): tira as bibliotecas de emulador do APK
         ndk {
