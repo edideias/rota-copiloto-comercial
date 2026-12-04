@@ -113,6 +113,7 @@ class HomeActions(
     val testar: () -> Unit = {},
     val bateria: () -> Unit = {},
     val ofertas: () -> Unit = {},
+    val pix: () -> Unit = {},
     val compacto: (Boolean) -> Unit = {}
 )
 
@@ -239,6 +240,7 @@ private fun dock(b: B, a: HomeActions, bg: Int, fg: Int, act: Int): View {
         Triple("Configurar", android.R.drawable.ic_menu_preferences, a.config),
         Triple("Tutorial", android.R.drawable.ic_menu_help, a.tutorial),
         Triple("Xiaomi", android.R.drawable.ic_menu_info_details, a.xiaomi),
+        Triple("Pix", android.R.drawable.ic_popup_reminder, a.pix),
         Triple("Diagnóstico", android.R.drawable.ic_menu_manage, a.diag)
     )
     items.forEach { (label, res, f) ->

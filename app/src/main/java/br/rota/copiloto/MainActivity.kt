@@ -108,6 +108,7 @@ class MainActivity : Activity() {
                 catch (_: Exception) { push { screen("Ajuda Xiaomi", xiaomiHelpContent()) } }
             },
             ofertas = { push { screen("Ofertas de hoje", HomeTemplates.listaOfertas(this)) } },
+            pix = { push { screen("Aviso de Pix", pixCard()) } },
             compacto = { v -> prefs.compacto = v; render() }
         )
         val home = HomeTemplates.build(this, prefs.template, acts)
@@ -508,6 +509,22 @@ class MainActivity : Activity() {
         b.addView(ui.button("Abrir Acessibilidade", false) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
         b.addView(ui.button("Liberar aviso de Pix (acesso a notificações)", false) { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) })
         b.addView(ui.button("Liberar localização precisa (contador de km do inDRIVE)", false) { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 12) })
+        b.addView(ui.tv("Contador e valor do inDRIVE", 15f, C.TEXT, 2, true), ui.lp(top = 18))
+        b.addView(switchRow("Mostrar contador de km até o embarque", Prefs(this@MainActivity).contadorOn) { Prefs(this).contadorOn = it }, ui.lp(top = 8))
+        b.addView(switchRow("Mostrar valor da corrida ao lado do contador", Prefs(this@MainActivity).contadorValorOn) { Prefs(this).contadorValorOn = it }, ui.lp(top = 8))
+        b.addView(corRow("Cor do número do contador", Prefs(this@MainActivity).contadorCor) { Prefs(this).contadorCor = it }, ui.lp(top = 10))
+        b.addView(stepperRow("Tamanho do contador", "${Prefs(this@MainActivity).contadorTam}%",
+            { Prefs(this).contadorTam = Prefs(this).contadorTam - 10; render() },
+            { Prefs(this).contadorTam = Prefs(this).contadorTam + 10; render() }), ui.lp(top = 12))
+        b.addView(ui.tv("Valor e km aparecem só no semáforo do inDRIVE. Se o contador estiver desligado, o app não pede a localização para ele.", 12f, C.MUTED, 0), ui.lp(top = 4))
+        c.addView(b, ui.lp(top = 14))
+        c.addView(pixCard(), ui.lp(top = 14))
+        return screen("Ajuda", c)
+    }
+
+    /** Aviso de Pix e seus modelos: usado na Ajuda e na tela própria 'Aviso de Pix'. */
+    private fun pixCard(): View {
+        val b = ui.card()
         val tempoPix = campo("Fechar sozinho após (segundos; 0 = só ao tocar)").apply {
             setText(Prefs(this@MainActivity).pixSegundos.toString())
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
@@ -542,16 +559,7 @@ class MainActivity : Activity() {
         b.addView(switchRow("Escurecer a tela atrás", pa.escurecer) { pa.escurecer = it; render() }, ui.lp(top = 10))
         b.addView(ui.button("Testar este modelo", false) { Pix.mostrar(applicationContext, Pix.Recebido("1,20", "Teste", "Pix recebido de Teste")) }, ui.lp(top = 14))
         b.addView(ui.button("Voltar às cores originais deste modelo", false) { Pix.ajustes(this@MainActivity).restaurar(); render() }, ui.lp(top = 8))
-        b.addView(ui.tv("Contador e valor do inDRIVE", 15f, C.TEXT, 2, true), ui.lp(top = 18))
-        b.addView(switchRow("Mostrar contador de km até o embarque", Prefs(this@MainActivity).contadorOn) { Prefs(this).contadorOn = it }, ui.lp(top = 8))
-        b.addView(switchRow("Mostrar valor da corrida ao lado do contador", Prefs(this@MainActivity).contadorValorOn) { Prefs(this).contadorValorOn = it }, ui.lp(top = 8))
-        b.addView(corRow("Cor do número do contador", Prefs(this@MainActivity).contadorCor) { Prefs(this).contadorCor = it }, ui.lp(top = 10))
-        b.addView(stepperRow("Tamanho do contador", "${Prefs(this@MainActivity).contadorTam}%",
-            { Prefs(this).contadorTam = Prefs(this).contadorTam - 10; render() },
-            { Prefs(this).contadorTam = Prefs(this).contadorTam + 10; render() }), ui.lp(top = 12))
-        b.addView(ui.tv("Valor e km aparecem só no semáforo do inDRIVE. Se o contador estiver desligado, o app não pede a localização para ele.", 12f, C.MUTED, 0), ui.lp(top = 4))
-        c.addView(b, ui.lp(top = 14))
-        return screen("Ajuda", c)
+        return b
     }
 
     // ---------------------------------------------------------------- moldura de telas
@@ -646,6 +654,7 @@ class MainActivity : Activity() {
             Secao("top", "⭐", "Corrida TOP", "Alerta e som da corrida top", "#9333EA") { topContent(it) },
             Secao("parada", "🛑", "Parada e nome do app", "Alerta de parada e nome do app", "#DC2626") { aparenciaContent(it) },
             Secao("apps", "🚗", "Apps", "Uber, 99 e inDRIVE: ligar e cores", "#EA580C") { appsContent(it) },
+            Secao("pix", "🔔", "Aviso de Pix", "Cores, modelos e efeitos do aviso grande", "#7C3AED") { pixCard() },
             Secao("motel", "🅼", "Aviso M", "Alerta rosa para destinos marcados", "#DB2777") { motelContent(it) },
             Secao("longa", "🛣️", "Corrida longa", "Trajeto demorado ou bairro longe do centro", "#F97316") { longaContent(it) },
             Secao("voz", "🎙️", "Voz", "Diga a palavra e ouça onde fica o bairro", "#0EA5E9") { vozContent(it) },
